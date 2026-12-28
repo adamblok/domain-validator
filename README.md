@@ -5,10 +5,11 @@ Dependency free domain name syntax validator with TLD checking and IDN support. 
 
 ```javascript
 example.com
-sub.example.com // allowSubdomain options is requried
+sub.example.com // allowSubdomain option is required
 exa-mple.com
 xn--c1yn36f.com // allowIdn option is required
 *.wildcard.com // allowWildcard and allowSubdomain options are required
+_dmarc.example.com // allowUnderscore and allowSubdomain options are required
 ```
 
 ### Invalid examples
@@ -22,7 +23,7 @@ example
 .example.com
 example..com
 example.com.
-exam_ple.com
+exam_ple.com // rejected by default unless allowUnderscore is true
 -example.com
 example-.com
 exa--mple.com
@@ -34,12 +35,12 @@ example.*.com
 
 ## Installation
 
-Install the library with `npm --save is-domain-valid`
+Install the library with `npm install is-domain-valid`.
 
 ## Usage
 
 ```javascript
-const isDomainValid = require('../is-domain-valid');
+const isDomainValid = require('is-domain-valid');
 const res = isDomainValid('example.com');
 if (res.result) {
   console.log('Domain is valid');
@@ -57,14 +58,30 @@ const defaultOptions = {
   checkTld: true,
   allowIdn: true,
   allowSubdomain: true,
-  allowWildcard: false
+  allowWildcard: false,
+  allowUnderscore: false
 };
 const res = isDomainValid('example.com', defaultOptions);
 ```
 
-## Build and contribution
+### Underscores in DNS names
 
-Push requests are very welcome. Run tests with `npm run tests` and then build the library with `npm run build`.
+Set `allowUnderscore` to `true` for DNS names such as those used by DMARC and SRV records.
+This permits `_` anywhere in a label. All other checks, including label length and TLD validation, still apply.
+Keep the default value (`false`) when validating hostnames.
+
+```javascript
+const options = { allowUnderscore: true };
+
+isDomainValid('_dmarc.example.com').result;             // false
+isDomainValid('_dmarc.example.com', options).result;    // true
+isDomainValid('_sip._tcp.example.com', options).result; // true
+isDomainValid('exam_ple.com', options).result;          // true
+```
+
+## Contributing
+
+Pull requests are welcome. Run the tests with `npm test`.
 
 ## Author
 

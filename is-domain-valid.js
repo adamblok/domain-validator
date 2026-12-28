@@ -14,7 +14,8 @@ const isDomainValid = (domain, options) => {
     checkTld: true,
     allowIdn: true,
     allowSubdomain: true,
-    allowWildcard: false
+    allowWildcard: false,
+    allowUnderscore: false
   };
   options = {...defaultOptions, ...options};
 
@@ -60,6 +61,8 @@ const isDomainValid = (domain, options) => {
     }
   }
 
+  const invalidLabelChar = options.allowUnderscore ? /[^a-z0-9_-]/ : /[^a-z0-9-]/;
+
   for (let label of labels) {
     if (label.length === 0) {
       return {
@@ -75,7 +78,7 @@ const isDomainValid = (domain, options) => {
       };
     }
 
-    if (label.match(/[^a-zA-Z0-9\-]/)) {
+    if (invalidLabelChar.test(label)) {
       return {
         result: false,
         message: `Label ${label} contains a invalid character(s)`

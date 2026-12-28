@@ -114,6 +114,26 @@ describe('Domain validator tests', () => {
       });
   })
 
+  it.each([
+    '_dmarc.example.com',
+    '_sip._tcp.example.com',
+    'exam_ple.com',
+    'example_.com'
+  ])('Allows underscores in %s only when enabled', domain => {
+    expect(isDomainValid(domain).result).toBe(false);
+    expect(isDomainValid(domain, { allowUnderscore: false }).result).toBe(false);
+    expect(isDomainValid(domain, { allowUnderscore: true })).toEqual({ result: true });
+  });
+
+  it.each([
+    '_dmarc..com',
+    '_dmarc!.example.com',
+    '_dmarc-.example.com',
+    '_dmarc.example.unknowntld'
+  ])('Still rejects %s when underscores are allowed', domain => {
+    expect(isDomainValid(domain, { allowUnderscore: true }).result).toBe(false);
+  });
+
   it('TLD check', () => {
     expect(isDomainValid('example.unknowntld'))
       .toEqual({
