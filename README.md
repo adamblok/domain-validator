@@ -13,10 +13,15 @@ xn--c1yn36f.com // allowIdn option is required
 
 ### Invalid examples
 
+The validator rejects leading, consecutive and trailing dots even when `checkTld` is `false`.
+
 ```javascript
 123
 123.123 // checkTld option is required
 example
+.example.com
+example..com
+example.com.
 exam_ple.com
 -example.com
 example-.com

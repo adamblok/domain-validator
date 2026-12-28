@@ -61,6 +61,13 @@ const isDomainValid = (domain, options) => {
   }
 
   for (let label of labels) {
+    if (label.length === 0) {
+      return {
+        result: false,
+        message: 'Domain contains an empty label'
+      };
+    }
+
     if (label.length > 63) {
       return {
         result: false,

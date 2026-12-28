@@ -28,7 +28,23 @@ describe('Domain validator tests', () => {
       });
   });
 
+  it.each([
+    { domain: 'a..com' },
+    { domain: '.example.com' },
+    { domain: 'example..com' },
+    { domain: '..com' },
+    { domain: '*..com', options: { allowWildcard: true } },
+    { domain: 'example.com.', options: { checkTld: false } }
+  ])('Rejects an empty label in $domain', ({ domain, options }) => {
+    expect(isDomainValid(domain, options)).toEqual({
+      result: false,
+      message: 'Domain contains an empty label'
+    });
+  });
+
   it('Labels', () => {
+    expect(isDomainValid('a.com')).toEqual({ result: true });
+
     expect(isDomainValid('ocai6oiz9ezsrgjvrsdo1lakvxvqrtpcwixeljjyknbqjnyo9ajryikbk2kswtwo.com'))
       .toEqual({
         result: false,
